@@ -1,6 +1,7 @@
 services:
   # BBDD service for the wordpress database
   mariadb:
+    image: mariadb-img
     container_name: mariadb
     build: ./requirements/mariadb
     restart: unless-stopped
@@ -31,7 +32,35 @@ services:
       interval: 10s
       retries: 5
 
-    
+  # Wordpress container
+  wordpress:
+    image: wordpress-img
+    container_name: wordress
+    build: ./requirements/wordpress/
+    restart: unless-stopped
+    volumes:
+      - db_wordpress:/var/www/html/wp-content
+    networks:
+      - inception
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+      - FOWNER
+      - SETUID
+      - SETGID
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # TODO Container for nginx
+
 secrets:
   db_password:
     file: ../secrets/wordpress_db_password.txt
@@ -45,6 +74,12 @@ volumes:
       type: none
       o: bind
       device: /home/mmorente/data/db_data
+  db_wordress:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /home/mmorente/data/db_wordress
 
 networks:
   inception:
