@@ -25,7 +25,7 @@ secrets:
 	[ -f secrets/wp_user_password.txt ] || echo "CHANGE_ME" > secrets/wp_user_password.txt
 
 volumes:
-		mkdir -p ../data/wp_data ../data/db_data
+	mkdir -p ../data/wp_data ../data/db_data
 
 clean: down
 	$(COMPOSE) down -v
