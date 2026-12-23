@@ -1,6 +1,6 @@
 COMPOSE = docker compose -f srcs/docker-compose.yml
 
-.PHONY: all build up down restart clean fclean re
+.PHONY: all build up down restart clean secrets volumes  fclean re
 
 all: build up
 
@@ -24,12 +24,15 @@ secrets:
 	[ -f secrets/wp_admin_password.txt ] || echo "CHANGE_ME" > secrets/wp_admin_password.txt
 	[ -f secrets/wp_user_password.txt ] || echo "CHANGE_ME" > secrets/wp_user_password.txt
 
+volumes:
+		mkdir -p ../data/wp_data ../data/db_data
+
 clean: down
 	$(COMPOSE) down -v
 	docker system prune -f
 
 fclean: clean
 	docker rmi nginx-img wordpress-img mariadb-img 2>/dev/null; true
-	sudo rm -fr /home/mmorente/data/db_data/* /home/mmorente/data/wp-data/*
+	sudo rm -fr /home/mmorente/data/
 
 re: fclean all   
