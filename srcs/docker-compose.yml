@@ -28,7 +28,9 @@ services:
       - SETUID
       - SETGID
     healthcheck:
-      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_iinitialized"]
+      test:
+        - CMD-SHELL
+        - 'mariadb-admin ping -h localhost -uroot -p"$$(cat /run/secrets/db_root_password)" --silent'
       interval: 10s
       retries: 5
 
@@ -42,6 +44,21 @@ services:
       - db_wordpress:/var/www/html/wp-content
     networks:
       - inception
+    secrets:
+      - db_password
+      - wp_admin_password
+      - wp_user_password
+    depends_on:
+      mariadb:
+        condition: service_healthy
+    environment:
+      DB_NAME: ${DB_NAME}
+      MARIADB_USER: ${MARIADB_USER}
+      DOMAIN_NAME: ${DOMAIN_NAME}
+      WP_ADMIN_USER: ${WP_ADMIN_USER}
+      WP_ADMIN_EMAIL: ${WP_ADMIN_EMAIL}
+      WP_USER: ${WP_USER}
+      WP_USER_EMAIL: ${WP_USER_EMAIL}   
     security_opt:
       - no-new-privileges:true
     cap_drop:
@@ -53,19 +70,69 @@ services:
       - SETUID
       - SETGID
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost/"]
+      test: ["CMD-SHELL", "pidof php-fpm84 >/dev/null || exit 1"]
       interval: 30s
       timeout: 10s
       retries: 3
       start_period: 40s
 
-  # TODO Container for nginx
+    # Nginx service
+
+  nginx:
+    image: nginx-img
+    container_name: nginx
+    build:
+      context: ./requirements/nginx/
+      args:
+        DOMAIN_NAME: ${DOMAIN_NAME}
+    environment:
+      - DOMAIN_NAME=${DOMAIN_NAME}
+    restart: unless-stopped
+    networks:
+      - inception
+    ports:
+      - "443:443"
+    volumes:
+      - db_wordpress:/var/www/html
+    user: "101:101"
+    read_only: true
+    depends_on:
+      wordpress:
+        condition: service_healthy
+    tmpfs:
+      - /var/cache/nginx
+      - /var/run
+      - /tmp
+      - /var/lib/nginx/body
+      - /var/lib/nginx/fastcgi
+      - /var/lib/nginx/proxy
+      - /var/lib/nginx/scgi
+      - /var/lib/nginx/uwsgi
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+      - FOWNER
+      - SETUID
+      - SETGID
+    healthcheck:
+      test: ["CMD", "curl", "-kf", "https://localhost:443"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
 
 secrets:
   db_password:
     file: ../secrets/wordpress_db_password.txt
   db_root_password:
     file: ../secrets/wordpress_db_root_password.txt
+  wp_admin_password:
+    file: ../secrets/wp_admin_password.txt
+  wp_user_password:
+    file: ../secrets/wp_user_password.txt
 
 volumes:
   db_data:
@@ -74,12 +141,12 @@ volumes:
       type: none
       o: bind
       device: /home/mmorente/data/db_data
-  db_wordress:
+  db_wordpress:
     driver: local
     driver_opts:
       type: none
       o: bind
-      device: /home/mmorente/data/db_wordress
+      device: /home/mmorente/data/wp_data
 
 networks:
   inception:

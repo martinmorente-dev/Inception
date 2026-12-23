@@ -1,10 +1,10 @@
-FROM alphine:3.24
+FROM alpine:3.21
 
 # PHP, php-fpm, extensions and client of MariaDB
 RUN apk add --no-cache \
     php84 php84-fpm php84-mysqli php84-phar php84-mbstring \
     php84-curl php84-dom php84-xml php84-openssl php84-gd \
-    php84-zip php84-session mariadb-client curl
+    php84-zip php84-session mariadb-client php84-tokenizer curl
 
 # WP-CLI, to install wordpress and create the users
 RUN ln -sf /usr/bin/php84 /usr/bin/php \

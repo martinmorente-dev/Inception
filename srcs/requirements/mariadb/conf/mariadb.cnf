@@ -1,4 +1,5 @@
 [mysqld]
+port=3306
 # listens to all interfaces
 bind-address = 0.0.0.0
 
@@ -8,3 +9,4 @@ collation-server = utf8mb4_unicode_ci
 
 # use IPS instead of DNS more faster
 skip-name-resolve
+skip-networking=0

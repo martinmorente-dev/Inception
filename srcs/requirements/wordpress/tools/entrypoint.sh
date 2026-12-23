@@ -9,7 +9,8 @@ wp() { php -d memory_limit=512M /usr/local/bin/wp --allow-root "$@"; }
 
 # Wait to mariadb max 30 tries
 i=0
-until mariadb-admin ping -h mariadb --silent; do
+until mariadb-admin ping -h mariadb \
+    -u"$MARIADB_USER" -p"$DB_PASS" --silent; do
   i=$((i + 1))
   [ "$i" -lt 30 ] || {
     echo "MariaDB no responde" >&2
