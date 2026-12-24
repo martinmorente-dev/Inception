@@ -1,4 +1,4 @@
-_This project has been created as part of the 42 curriculum by mmorente._
+_This project has been created as part of the 42 curriculum by martinmorente_dev._
  
 # Inception
  
